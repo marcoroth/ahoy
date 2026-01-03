@@ -1,12 +1,14 @@
 module Ahoy
   class BaseController < ApplicationController
-    filters = _process_action_callbacks.map(&:filter) - Ahoy.preserve_callbacks
+    filters = _process_action_callbacks.map(&:filter) - Ahoy.preserve_callbacks - [:verify_authenticity_token]
     skip_before_action(*filters, raise: false)
     skip_after_action(*filters, raise: false)
     skip_around_action(*filters, raise: false)
 
-    if respond_to?(:protect_from_forgery)
-      protect_from_forgery with: :null_session, if: -> { Ahoy.protect_from_forgery }
+    if Ahoy.protect_from_forgery
+      protect_from_forgery with: :null_session
+    else
+      skip_forgery_protection
     end
 
     before_action :verify_request_size
